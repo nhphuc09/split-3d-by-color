@@ -513,8 +513,8 @@ function componentsViaTopology(cg, root){
 function ensureTopology(done){
   if (state.topology && state.bvh){ if (done) done(); return; }
   if (!state.model) return;
-  setStatus("Đang dựng lưới kề để tô màu / chia vùng liền nhau (" +
-    fmtNum(state.model.triGroup.length) + " tam giác) …", true);
+  setStatus(L("Đang dựng lưới kề để tô màu / chia vùng liền nhau (", "Building adjacency mesh for paint / contiguous regions (") +
+    fmtNum(state.model.triGroup.length) + L(" tam giác) …", " triangles) …"), true);
   setTimeout(function(){
     try {
       state.topology = PaintEngine.buildTopology(state.model.positions, state.model.triGroup.length);
@@ -523,7 +523,7 @@ function ensureTopology(done){
       if (done) done();
     } catch (err){
       console.error(err);
-      setStatus("Không dựng được lưới kề cho tô màu: " + (err && err.message ? err.message : err));
+      setStatus(L("Không dựng được lưới kề cho tô màu: ", "Could not build adjacency mesh for paint: ") + (err && err.message ? err.message : err));
     }
   }, 30);
 }

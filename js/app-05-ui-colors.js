@@ -282,14 +282,14 @@ function renderPlateList(){
     list.appendChild(d);
   }
   var bb = bodyBBox();
-  row("body", "Plate 1 · Thân chính", "#8b96a5",
+  row("body", "Plate 1 · " + L("Thân chính", "Main body"), "#8b96a5",
     bb.dims.map(function(v){ return fmtVi(v, 1); }).join(" × ") + " mm",
     function(){ exportPlateFile(null); });
   state.splits.forEach(function(split){
     var dims = split.layout.bbox.dims;
     row(split.key, "Plate " + plateNumberOf(split) + " · " + split.name, split.hex,
       split.hex + " · " + dims.map(function(v){ return fmtVi(v, 1); }).join(" × ") + " mm" +
-        (split.flatness != null ? " · phẳng " + fmtVi(split.flatness, 2) + " mm" : ""),
+        (split.flatness != null ? L(" · phẳng ", " · flat ") + fmtVi(split.flatness, 2) + " mm" : ""),
       function(){ exportPlateFile(split); });
   });
   updateExportBtn();
@@ -426,13 +426,13 @@ function splitWarnings(){
   if (!patch && p.cutMode === "flat" && maxRange > plan.depth * 2)
     warns.push(L("Vùng cong ","Curved region ") + fmtVi(maxRange, 1) + L(" mm — giảm % / tăng sâu / dùng Khảm."," mm — lower % / increase depth / use Inlay."));
   if (state.prepared.flatness != null && state.prepared.flatness > 0.01)
-    warns.push(L("Đáy lệch phẳng ","Base off-flat ") + fmtVi(state.prepared.flatness, 2) + L(" mm — chặn tách."," mm — split blocked."));
+    warns.push(L(L("Đáy lệch phẳng ", "Base off-flat "),"Base off-flat ") + fmtVi(state.prepared.flatness, 2) + L(L(" mm — chặn tách.", " mm — split blocked.")," mm — split blocked."));
   if (state.prepared.capFallback) warns.push(L("Biên tự cắt — kiểm tra trong slicer.","Self-intersecting border — check in the slicer."));
   if (!patch && plan.actualPct < p.areaPct - 2)
     warns.push(L("Mặt chiếu thực ","Actual projection ") + fmtVi(plan.actualPct, 0) + L("% (đặt ","% (set ") + fmtVi(p.areaPct, 0) + "%).");
   if (!patch && state.prepared.thickness != null){
     if (plan.depth > state.prepared.thickness)
-      warns.push(L("Sâu ","Depth ") + fmtVi(plan.depth, 1) + L(" > dày mẫu "," > model thickness ") + fmtVi(state.prepared.thickness, 1) + L(" mm — chặn tách."," mm — split blocked."));
+      warns.push(L("Sâu ","Depth ") + fmtVi(plan.depth, 1) + L(" > dày mẫu "," > model thickness ") + fmtVi(state.prepared.thickness, 1) + L(L(" mm — chặn tách.", " mm — split blocked.")," mm — split blocked."));
     else if (plan.depth + (p.clearanceOn ? p.clearance : 0) > state.prepared.thickness - 0.8)
       warns.push(L("Thành dưới hốc < 0,8 mm — giảm sâu.","Pocket floor < 0.8 mm — reduce depth."));
   }
@@ -471,7 +471,7 @@ function renderSplitPanel(){
     return;
   }
   if (!state.prepared || state.prepared.key !== selectionKey()){
-    info.innerHTML = L("Đang tính mặt chiếu…","Computing projection…");
+    info.innerHTML = L(L("Đang tính mặt chiếu…", "Computing projection…"),"Computing projection…");
     btn.disabled = true;
     return;
   }
@@ -526,7 +526,7 @@ function refreshAll(){
 async function setModel(model, sizeBytes, onProgress){
   model.sizeBytes = sizeBytes;
   state.model = model;
-  if (onProgress) await onProgress("Đang phân tích hình học (" + fmtNum(model.triGroup.length) + " tam giác) …");
+  if (onProgress) await onProgress("Đang phân tích hình học (" + fmtNum(model.triGroup.length) + L(" tam giác) …", " triangles) …"));
   state.analysis = analyzeModel(model);
   state.selectedKey = null; state.hiddenByKey = {}; state.selectAllColor = false;
   $("selectAllToggle").setAttribute("aria-pressed", "false");
@@ -558,7 +558,7 @@ async function loadFiles(fileList, skipUnsavedGuard){
   if (!files.length) return;
   var mtlFile = files.filter(function(f){ return /\.mtl$/i.test(f.name); })[0] || null;
   var main = files.filter(function(f){ return /\.(3mf|stl|obj|zip)$/i.test(f.name); })[0] || null;
-  if (!main){ setStatus("Chưa thấy file .3mf / .stl / .obj."); return; }
+  if (!main){ setStatus(L("Chưa thấy file .3mf / .stl / .obj.", "No .3mf / .stl / .obj file found.")); return; }
   /* Đang có việc chưa lưu: hỏi lưu trước khi thay bằng file mới. */
   if (!skipUnsavedGuard && !guardUnsavedWork({ type: "load", files: files })) return;
   state.busy = true; updateExportBtn();
@@ -578,8 +578,8 @@ async function loadFiles(fileList, skipUnsavedGuard){
       model = await modelFromZipEntries(entries, main.name, progress);
     }
     await setModel(model, main.size, progress);
-    setStatus(fmtNum(model.triGroup.length) + " tam giác · " + fmtNum(state.colorGroups.length) +
-      " màu · " + fmtNum(state.groups.length) + " vùng");
+    setStatus(fmtNum(model.triGroup.length) + L(" tam giác · ", " triangles · ") + fmtNum(state.colorGroups.length) +
+      L(" màu · ", " colors · ") + fmtNum(state.groups.length) + L(" vùng", " regions"));
   } catch (err){
     console.error(err);
     setStatus("");

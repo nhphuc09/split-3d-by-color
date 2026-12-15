@@ -67,7 +67,7 @@ function updateCamera(){
 function computePlateLayout(){
   var items = [];
   var bb = bodyBBox();
-  items.push({ key: "body", split: null, label: "Plate 1 · Thân chính", hex: "#8B96A5",
+  items.push({ key: "body", split: null, label: "Plate 1 · " + L("Thân chính", "Main body"), hex: "#8B96A5",
     w: Math.max(bb.dims[0] + 16, 30), d: Math.max(bb.dims[1] + 16, 30), h: bb.dims[2] });
   state.splits.forEach(function(split){
     var dims = split.layout.bbox.dims;
@@ -230,7 +230,7 @@ function updatePlateGuides(){
   var view = currentViewBBox();
   var split = state.plateView === "body" ? null : splitByKey(state.plateView);
   addPlateGuide(0, 0, -0.01, view.dims[0] + 16, view.dims[1] + 16,
-    split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · Thân chính",
+    split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · " + L("Thân chính", "Main body"),
     split ? split.hex : "#8B96A5", true);
 }
 function bindOrbit(el){
@@ -727,7 +727,7 @@ function dropPlugOnPlate(dragInfo, delta){
   if (!target || !target.split || target.split === dragInfo.split){
     refreshScene();
     if (target && !target.split)
-      setStatus("Không đặt plug lên Plate 1.");
+      setStatus(L("Không đặt plug lên Plate 1.", "Could not place plug on Plate 1."));
     return;
   }
   moveRegionToPlate(dragInfo.regionKey, target.split);
@@ -796,7 +796,7 @@ function moveRegionToPlate(regionKey, target){
   refreshScene(); renderChip(); renderSplitPanel(); updateExportBtn();
   var region = regionByKey(regionKey);
   markWorkChanged();
-  setStatus("Đã chuyển sang Plate " + plateNumberOf(target) + ".");
+  setStatus(L("Đã chuyển sang Plate ", "Switched to Plate ") + plateNumberOf(target) + ".");
 }
 
 /* Raycast vào mô hình gốc bằng BVH (nhanh cả với model lớn).
@@ -917,7 +917,7 @@ function pickColorAt(e){
 /* Chia một vùng màu quá lớn thành các vùng liền nhau thật, rồi chọn
    vùng chứa tam giác vừa bấm. */
 function expandHugeRegion(g, clickedTri){
-  setStatus("Đang chia vùng " + g.baseName + "…", true);
+  setStatus(L("Đang chia vùng ", "Splitting region ") + g.baseName + "…", true);
   setTimeout(function(){
     try {
       var comps = SplitEngine.connectedComponents(
@@ -1016,7 +1016,7 @@ function expandHugeRegion(g, clickedTri){
       if (target) selectGroup(target.key, { scrollRow: true });
     } catch (err){
       console.error(err);
-      setStatus("Không chia được vùng: " + (err && err.message ? err.message : err));
+      setStatus(L("Không chia được vùng: ", "Could not split region: ") + (err && err.message ? err.message : err));
     }
   }, 30);
 }

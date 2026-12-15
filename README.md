@@ -1,29 +1,48 @@
-# Tách 3D theo màu · Split 3D by color
+# Split 3D by color
 
-## Chức năng · Features
+Split a 3D model into color regions, paint it, and export multi‑plate print
+files — all in the browser, no install and no server. Minimal black & white UI,
+available in **English and Vietnamese**.
 
-- **Đọc file / Open files:** 3MF (Bambu Studio / OrcaSlicer), STL, OBJ.
-- **Tách màu / Split by color:** bấm một vùng màu trên mô hình để tách thành
-  miếng khảm + thân có hốc (vá mặt hoặc plug chiếu, có khe hở và khớp nối trụ tròn).
-  Click a color region to split it into an inlay piece + a pocketed body
-  (patch or projected plug, with clearance gap and round peg joints).
-- **Tô màu / Paint:** tô thông minh, cọ, tô vùng, dải chiều cao.
-  Smart fill, brush, region fill, height band.
-- **Xuất file / Export:** 3MF Bambu đủ plate, hoặc ZIP các plate (STL / 3MF).
-  Full multi‑plate Bambu 3MF, or a ZIP of plates (STL / 3MF).
-- **Song ngữ / Bilingual:** chuyển Việt ⇄ Anh bằng nút EN/VI.
-- **Chạy trong trình duyệt / Runs in the browser:** không cần cài, không cần mạng.
+![Overview](docs/01-overview.jpg)
 
-## Hướng dẫn dùng · How to use
+## Features
 
-1. **Mở app / Open the app:** mở file `Tach-3D-theo-mau.standalone.html` bằng
-   trình duyệt (Chrome, Edge…). Open the standalone HTML file in a browser.
-2. **Nạp mô hình / Load a model:** bấm **Chọn file 3D** (Open 3D file) rồi chọn
-   file `.3mf / .stl / .obj`, hoặc bấm **Dùng mô hình mẫu** (Use sample model) để thử.
-3. **Tách màu / Split:** vào tab **Tách màu** (Split), bấm một vùng màu trên mô
-   hình, chỉnh thông số nếu cần rồi bấm **Tách** (Split).
-4. **Tô màu / Paint:** vào tab **Tô màu** (Paint), chọn màu và cách tô, tô trực
-   tiếp lên mô hình.
-5. **Xuất / Export:** vào tab **Xuất file** (Export), chọn khổ bàn in rồi bấm
-   **Xuất 3MF Bambu** hoặc **Tải ZIP các plate**.
-6. **Đổi ngôn ngữ / Change language:** bấm nút **EN / VI** ở góc trên bên phải.
+- **Open files:** 3MF (Bambu Studio / OrcaSlicer), STL, OBJ.
+- **Split by color:** click a color region to split it into an inlay piece plus a
+  pocketed body — choose a flat patch or a projected plug, with a clearance gap
+  and round peg joints.
+- **Paint:** smart fill, brush, region fill, and height band.
+- **Export:** a full multi‑plate Bambu 3MF, or a ZIP of plates (STL / 3MF).
+- **Bilingual:** switch English ⇄ Vietnamese with the EN/VI button.
+- **Runs in the browser:** nothing to install, works offline.
+
+## How to use
+
+1. **Open the app** — open `Tach-3D-theo-mau.standalone.html` in a browser
+   (Chrome, Edge, …). Everything is bundled into that one file.
+2. **Load a model** — click **Open 3D file** and pick a `.3mf / .stl / .obj`,
+   or click **Use sample model** to try it out.
+3. **Split** — on the **Split** tab, click a color region on the model, adjust
+   the parameters if needed, then press **Split**.
+
+   ![Select a region](docs/02-split-select.jpg)
+
+4. **Paint** — on the **Paint** tab, pick a color and a tool, then paint directly
+   on the model.
+5. **Export** — on the **Export** tab, choose the print bed size, then press
+   **Export Bambu 3MF** or **Download plates ZIP**.
+
+   ![Export plates](docs/03-export-plates.jpg)
+
+6. **Change language** — click the **EN / VI** button in the top‑right corner.
+
+## Run from source
+
+Serve the folder with a static server (don't open `index.html` via `file://`):
+
+```bash
+python -m http.server 8000
+```
+
+then open http://localhost:8000

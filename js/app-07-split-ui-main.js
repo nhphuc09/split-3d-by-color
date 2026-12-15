@@ -6,7 +6,7 @@ function prepareSelection(key, token){
   var sel = selectedGroup();
   if (!sel || state.selectedKey !== key) return;
   var selKey = selectionKey();
-  setStatus("Đang tính mặt chiếu · " + sel.g.name + " · " + fmtNum(sel.g.triCount) + " tam giác …", true);
+  setStatus(L("Đang tính mặt chiếu · ", "Computing projection · ") + sel.g.name + " · " + fmtNum(sel.g.triCount) + L(" tam giác …", " triangles …"), true);
   setTimeout(function(){
     if (token !== state.selectToken || state.selectedKey !== key) return;
     try {
@@ -38,9 +38,9 @@ function prepareSelection(key, token){
       refreshScene();
       renderSplitPanel(); renderChip();
       setStatus(sel.g.name +
-        (state.prepared.fills.length ? " · gồm phần bù thành 1 khối" : "") +
+        (state.prepared.fills.length ? L(" · gồm phần bù thành 1 khối", " · fill merged into one piece") : "") +
         (state.prepared.surround
-          ? " · hốc bù " + state.prepared.surround.name + " " + state.prepared.surround.hex : ""));
+          ? L(" · hốc bù ", " · fill pocket ") + state.prepared.surround.name + " " + state.prepared.surround.hex : ""));
       measureThickness(selKey, token);
     } catch (err){
       console.error(err);
@@ -106,16 +106,16 @@ function splitSelected(){
   var regions = sel.regions;
   if (regions.every(function(r){ return !!splitForRegion(r.key); })) return;
   if (!state.prepared || state.prepared.key !== selectionKey()){
-    setStatus("Đang tính mặt chiếu…");
+    setStatus(L("Đang tính mặt chiếu…", "Computing projection…"));
     return;
   }
   var effDepth = state.prepared.plan ? state.prepared.plan.depth : state.splitParams.depth;
   if (state.prepared.thickness != null && effDepth > state.prepared.thickness){
-    setStatus("Sâu hơn dày mẫu " + fmtVi(state.prepared.thickness, 1) + " mm.");
+    setStatus(L("Sâu hơn dày mẫu ", "Deeper than model thickness ") + fmtVi(state.prepared.thickness, 1) + " mm.");
     return;
   }
   if (state.prepared.flatness != null && state.prepared.flatness > 0.01){
-    setStatus("Đáy lệch phẳng " + fmtVi(state.prepared.flatness, 2) + " mm — chặn tách.");
+    setStatus(L("Đáy lệch phẳng ", "Base off-flat ") + fmtVi(state.prepared.flatness, 2) + L(" mm — chặn tách.", " mm — split blocked."));
     return;
   }
   var g = sel.g;
@@ -173,12 +173,12 @@ function splitSelected(){
       : { hex: g.hex, name: g.baseName, ownerRegionKey: null };
   }
   state.busy = true; updateExportBtn(); renderSplitPanel();
-  setStatus("Đang tách " + g.name + "…", true);
+  setStatus(L("Đang tách ", "Splitting ") + g.name + "…", true);
   setTimeout(function(){
     try {
       var gen = SplitEngine.generate(prep, params);
       if (gen.flatness != null && gen.flatness > 0.01)
-        throw new Error("Đáy lệch phẳng " + fmtVi(gen.flatness, 2) + " mm.");
+        throw new Error(L("Đáy lệch phẳng ", "Base off-flat ") + fmtVi(gen.flatness, 2) + " mm.");
       /* Gắn mỗi mảnh với vùng liền nhau của nó. */
       gen.fragments.forEach(function(frag){
         var gi = frag.firstTri >= 0 ? state.triRegionIndex[frag.firstTri] : -1;
@@ -298,15 +298,15 @@ function splitSelected(){
       renderColorList(); renderPlateTabs(); renderPlateList();
       setPlateView("plates");
       markWorkChanged();
-      setStatus("Đã tách " + g.name + " → Plate " + plateNumberOf(split) +
-        (params.cutStyle === "patch" ? " · vá mặt" : "") +
-        (consumedFills.length ? " · gồm phần bù thành 1 khối" : "") +
-        " · hốc bù " + surround.name + " " + surround.hex +
-        (manifold && manifold.openEdges ? " · cạnh hở " + fmtNum(manifold.openEdges) : "") +
-        (gen.flatness != null ? " · phẳng " + fmtVi(gen.flatness, 2) + " mm" : ""));
+      setStatus(L("Đã tách ", "Split ") + g.name + " → Plate " + plateNumberOf(split) +
+        (params.cutStyle === "patch" ? L(" · vá mặt", " · patch") : "") +
+        (consumedFills.length ? L(" · gồm phần bù thành 1 khối", " · fill merged into one piece") : "") +
+        L(" · hốc bù ", " · fill pocket ") + surround.name + " " + surround.hex +
+        (manifold && manifold.openEdges ? L(" · cạnh hở ", " · open edges ") + fmtNum(manifold.openEdges) : "") +
+        (gen.flatness != null ? L(" · phẳng ", " · flat ") + fmtVi(gen.flatness, 2) + " mm" : ""));
     } catch (err){
       console.error(err);
-      setStatus("Tách lỗi: " + (err && err.message ? err.message : err));
+      setStatus(L("Tách lỗi: ", "Split error: ") + (err && err.message ? err.message : err));
     } finally {
       state.busy = false; updateExportBtn(); renderSplitPanel();
     }
@@ -368,7 +368,7 @@ function undoLastSplit(){
   renderColorList(); renderPlateTabs(); renderPlateList(); refreshScene();
   if (op.regionKeys.length) selectGroup(op.regionKeys[0], { scrollRow: true });
   markWorkChanged();
-  setStatus("Hoàn tác tách " + split.name + ".");
+  setStatus(L("Hoàn tác tách ", "Undid split ") + split.name + ".");
 }
 function clearAllSplits(){
   state.splits.forEach(function(split){ removeSplitMeshes(split); });
@@ -390,7 +390,7 @@ function resetSplits(){
   if (state.selectedKey && selectedRegions().some(function(g){ return !splitForRegion(g.key); }))
     prepareSelection(state.selectedKey, ++state.selectToken);
   markWorkChanged();
-  setStatus("Đã đặt lại plate.");
+  setStatus(L("Đã đặt lại plate.", "Plates reset."));
 }
 
 /* ---------- Thân chính (plate 1) ---------- */
@@ -581,7 +581,7 @@ function plateExportData(split, layoutMode){
   if (!split){
     var body = buildBodySoupWithColors();
     return {
-      name: "Plate 1 - Thân chính", shortName: "Thân chính",
+      name: "Plate 1 - " + L("Thân chính", "Main body"), shortName: L("Thân chính", "Main body"),
       soup: layoutMode === "plate"
         ? SplitEngine.transformSoup(body.soup, bodyLayoutMatrix()) : body.soup,
       triHex: body.triHex, extruderHex: body.extruderHex
@@ -807,23 +807,23 @@ async function exportPlateFile(split){
   if (!licenceGate()) return;
   if (!state.model || state.busy) return;
   if (flatBadSplit(split)){
-    setStatus("Plate " + plateNumberOf(split) + " đáy lệch phẳng " +
-      fmtVi(split.flatness, 2) + " mm — chặn xuất.");
+    setStatus("Plate " + plateNumberOf(split) + L(" đáy lệch phẳng ", " off-flat base ") +
+      fmtVi(split.flatness, 2) + L(" mm — chặn xuất.", " mm — export blocked."));
     return;
   }
-  if (!split && !state.splits.length){ setStatus("Chưa tách vùng nào."); return; }
+  if (!split && !state.splits.length){ setStatus(L("Chưa tách vùng nào.", "No regions split yet.")); return; }
   state.busy = true; updateExportBtn();
-  var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · Thân chính";
-  setStatus("Đang tạo " + label + "…", true);
+  var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · " + L("Thân chính", "Main body");
+  setStatus(L("Đang tạo ", "Creating ") + label + "…", true);
   await nextFrame();
   try {
     var data = await plateFileData(split);
     var type = state.exportFormat === "stl" ? "model/stl" : "model/3mf";
     downloadBlob(new Blob([data], { type: type }), baseName() + "_" + plateFileName(split, state.exportFormat));
-    setStatus("Đã tải " + label + " (" + state.exportFormat.toUpperCase() + ").");
+    setStatus(L("Đã tải ", "Downloaded ") + label + " (" + state.exportFormat.toUpperCase() + ").");
   } catch (err){
     console.error(err);
-    setStatus("Xuất lỗi: " + (err && err.message ? err.message : err));
+    setStatus(L("Xuất lỗi: ", "Export error: ") + (err && err.message ? err.message : err));
   } finally { state.busy = false; updateExportBtn(); }
 }
 /* Xuất 1 file 3MF Bambu đủ plate, giữ màu từng vùng. */
@@ -832,29 +832,29 @@ async function exportMultiPlate3MF(){
   if (!state.model || state.busy || !state.splits.length) return false;
   var bad = state.splits.filter(flatBadSplit)[0];
   if (bad){
-    setStatus("Plate " + plateNumberOf(bad) + " đáy lệch phẳng " +
-      fmtVi(bad.flatness, 2) + " mm — chặn xuất.");
+    setStatus("Plate " + plateNumberOf(bad) + L(" đáy lệch phẳng ", " off-flat base ") +
+      fmtVi(bad.flatness, 2) + L(" mm — chặn xuất.", " mm — export blocked."));
     return false;
   }
   state.busy = true; updateExportBtn();
-  setStatus("Đang tạo 3MF " + (state.splits.length + 1) + " plate…", true);
+  setStatus(L("Đang tạo 3MF ", "Creating 3MF ") + (state.splits.length + 1) + L(" plate…", " plates…"), true);
   await nextFrame();
   try {
     var plates = [plateExportData(null, "plate")].concat(
       state.splits.map(function(split){ return plateExportData(split, "plate"); }));
     var blob = await buildBambu3MFBlob(plates, {
       onProgress: async function(pl, i, total){
-        setStatus("Đang đóng gói " + pl.name + " (" + (i + 1) + "/" + total + ")…", true);
+        setStatus(L("Đang đóng gói ", "Packing ") + pl.name + " (" + (i + 1) + "/" + total + ")…", true);
         await nextFrame();
       }
     });
     downloadBlob(blob, baseName() + "_tach-du-" + plates.length + "-plate.3mf");
     markWorkSaved();
-    setStatus("Đã tải 3MF " + plates.length + " plate (" + fmtSize(blob.size) + ").");
+    setStatus(L("Đã tải 3MF ", "Downloaded 3MF ") + plates.length + L(" plate (", " plates (") + fmtSize(blob.size) + ").");
     return true;
   } catch (err){
     console.error(err);
-    setStatus("Xuất 3MF lỗi: " + (err && err.message ? err.message : err));
+    setStatus(L("Xuất 3MF lỗi: ", "3MF export error: ") + (err && err.message ? err.message : err));
     return false;
   } finally { state.busy = false; updateExportBtn(); }
 }
@@ -863,20 +863,20 @@ async function exportAll(){
   if (!state.model || state.busy || !state.splits.length) return false;
   var bad = state.splits.filter(flatBadSplit)[0];
   if (bad){
-    setStatus("Plate " + plateNumberOf(bad) + " đáy lệch phẳng " +
-      fmtVi(bad.flatness, 2) + " mm — chặn xuất.");
+    setStatus("Plate " + plateNumberOf(bad) + L(" đáy lệch phẳng ", " off-flat base ") +
+      fmtVi(bad.flatness, 2) + L(" mm — chặn xuất.", " mm — export blocked."));
     return false;
   }
   state.busy = true; updateExportBtn();
-  setStatus("Đang đóng gói ZIP…", true);
+  setStatus(L("Đang đóng gói ZIP…", "Packing ZIP…"), true);
   await nextFrame();
   try {
     var files = [], readme = [baseName() + " — " + (state.splits.length + 1) + " plate"];
     var plates = [null].concat(state.splits);
     for (var i = 0; i < plates.length; i++){
       var split = plates[i];
-      var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · Thân chính";
-      setStatus("Đang tạo " + label + " (" + (i + 1) + "/" + plates.length + ")…", true);
+      var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · " + L("Thân chính", "Main body");
+      setStatus(L("Đang tạo ", "Creating ") + label + " (" + (i + 1) + "/" + plates.length + ")…", true);
       await nextFrame();
       var fname = plateFileName(split, state.exportFormat);
       files.push({ name: fname, data: await plateFileData(split) });
@@ -889,9 +889,9 @@ async function exportAll(){
               ? split.planSummary.effectiveDepth : p.depth, 1) +
             " mm · khe " + (p.clearanceOn ? fmtVi(p.clearance, 2) + " mm" : "tắt") +
             " · trụ " + (split.planSummary.pinCount || 0)) +
-          (split.flatness != null ? " · phẳng " + fmtVi(split.flatness, 2) + " mm" : "") +
+          (split.flatness != null ? L(" · phẳng ", " · flat ") + fmtVi(split.flatness, 2) + " mm" : "") +
           (split.ops && split.ops.length
-            ? " · hốc bù " + split.ops.map(function(o){ return o.pocketHex; })
+            ? L(" · hốc bù ", " · fill pocket ") + split.ops.map(function(o){ return o.pocketHex; })
                 .filter(function(h, i, a){ return h && a.indexOf(h) === i; }).join(", ")
             : ""));
       }
@@ -900,11 +900,11 @@ async function exportAll(){
     files.push({ name: "README.txt", data: readme.join("\r\n") });
     downloadBlob(await zipWriteAsync(files), baseName() + "_tach-plate.zip");
     markWorkSaved();
-    setStatus("Đã tải ZIP " + plates.length + " plate.");
+    setStatus(L("Đã tải ZIP ", "Downloaded ZIP ") + plates.length + L(" plate.", " plates."));
     return true;
   } catch (err){
     console.error(err);
-    setStatus("Xuất lỗi: " + (err && err.message ? err.message : err));
+    setStatus(L("Xuất lỗi: ", "Export error: ") + (err && err.message ? err.message : err));
     return false;
   } finally { state.busy = false; updateExportBtn(); }
 }
@@ -1006,11 +1006,11 @@ function bindUI(){
     runSample();
   }
   function runSample(){
-    setStatus("Đang dựng mô hình mẫu …", true);
+    setStatus(L("Đang dựng mô hình mẫu …", "Building sample model …"), true);
     setTimeout(async function(){
       await setModel(buildSampleModel(), null);
       setTool("split", true);
-      setStatus("Mô hình mẫu — bấm một vùng màu để tách.");
+      setStatus(L("Mô hình mẫu — bấm một vùng màu để tách.", "Sample model — click a color region to split."));
     }, 30);
   }
   $("btnSample").addEventListener("click", sample);
@@ -1053,7 +1053,7 @@ function bindUI(){
     var v = parseViNumber($("depthNum").value);
     if (isNaN(v)){
       $("depthNum").value = fmtVi(state.splitParams.depth, 1);
-      setStatus("Độ sâu: nhập số ≥ 0,5 mm.");
+      setStatus(L("Độ sâu: nhập số ≥ 0,5 mm.", "Depth: enter a number ≥ 0.5 mm."));
       return;
     }
     state.splitParams.depth = clamp(Math.round(v * 10) / 10, 0.5, depthHardMax());
@@ -1061,7 +1061,7 @@ function bindUI(){
     schedulePreview();
     if (state.prepared && state.prepared.thickness != null &&
         state.splitParams.depth > state.prepared.thickness)
-      setStatus("Sâu hơn dày mẫu " + fmtVi(state.prepared.thickness, 1) + " mm.");
+      setStatus(L("Sâu hơn dày mẫu ", "Deeper than model thickness ") + fmtVi(state.prepared.thickness, 1) + " mm.");
   }
   $("depthNum").addEventListener("keydown", function(e){
     if (e.key === "Enter"){ e.preventDefault(); applyDepthNumber(); this.blur(); }
@@ -1177,7 +1177,7 @@ function bindUI(){
   $("jointHeightNum").addEventListener("change", applyJointHeightNumber);
 
   function toggleAllPlates(){
-    if (!state.model){ setStatus("Chưa có mô hình."); return; }
+    if (!state.model){ setStatus(L("Chưa có mô hình.", "No model loaded.")); return; }
     setPlateView(state.plateView === "plates" ? "assembled" : "plates");
   }
   $("btnViewAllPlatesTop").addEventListener("click", toggleAllPlates);

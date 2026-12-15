@@ -4133,8 +4133,8 @@ function componentsViaTopology(cg, root){
 function ensureTopology(done){
   if (state.topology && state.bvh){ if (done) done(); return; }
   if (!state.model) return;
-  setStatus("Đang dựng lưới kề để tô màu / chia vùng liền nhau (" +
-    fmtNum(state.model.triGroup.length) + " tam giác) …", true);
+  setStatus(L("Đang dựng lưới kề để tô màu / chia vùng liền nhau (", "Building adjacency mesh for paint / contiguous regions (") +
+    fmtNum(state.model.triGroup.length) + L(" tam giác) …", " triangles) …"), true);
   setTimeout(function(){
     try {
       state.topology = PaintEngine.buildTopology(state.model.positions, state.model.triGroup.length);
@@ -4143,7 +4143,7 @@ function ensureTopology(done){
       if (done) done();
     } catch (err){
       console.error(err);
-      setStatus("Không dựng được lưới kề cho tô màu: " + (err && err.message ? err.message : err));
+      setStatus(L("Không dựng được lưới kề cho tô màu: ", "Could not build adjacency mesh for paint: ") + (err && err.message ? err.message : err));
     }
   }, 30);
 }
@@ -4218,7 +4218,7 @@ function updateCamera(){
 function computePlateLayout(){
   var items = [];
   var bb = bodyBBox();
-  items.push({ key: "body", split: null, label: "Plate 1 · Thân chính", hex: "#8B96A5",
+  items.push({ key: "body", split: null, label: "Plate 1 · " + L("Thân chính", "Main body"), hex: "#8B96A5",
     w: Math.max(bb.dims[0] + 16, 30), d: Math.max(bb.dims[1] + 16, 30), h: bb.dims[2] });
   state.splits.forEach(function(split){
     var dims = split.layout.bbox.dims;
@@ -4381,7 +4381,7 @@ function updatePlateGuides(){
   var view = currentViewBBox();
   var split = state.plateView === "body" ? null : splitByKey(state.plateView);
   addPlateGuide(0, 0, -0.01, view.dims[0] + 16, view.dims[1] + 16,
-    split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · Thân chính",
+    split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · " + L("Thân chính", "Main body"),
     split ? split.hex : "#8B96A5", true);
 }
 function bindOrbit(el){
@@ -4878,7 +4878,7 @@ function dropPlugOnPlate(dragInfo, delta){
   if (!target || !target.split || target.split === dragInfo.split){
     refreshScene();
     if (target && !target.split)
-      setStatus("Không đặt plug lên Plate 1.");
+      setStatus(L("Không đặt plug lên Plate 1.", "Could not place plug on Plate 1."));
     return;
   }
   moveRegionToPlate(dragInfo.regionKey, target.split);
@@ -4947,7 +4947,7 @@ function moveRegionToPlate(regionKey, target){
   refreshScene(); renderChip(); renderSplitPanel(); updateExportBtn();
   var region = regionByKey(regionKey);
   markWorkChanged();
-  setStatus("Đã chuyển sang Plate " + plateNumberOf(target) + ".");
+  setStatus(L("Đã chuyển sang Plate ", "Switched to Plate ") + plateNumberOf(target) + ".");
 }
 
 /* Raycast vào mô hình gốc bằng BVH (nhanh cả với model lớn).
@@ -5068,7 +5068,7 @@ function pickColorAt(e){
 /* Chia một vùng màu quá lớn thành các vùng liền nhau thật, rồi chọn
    vùng chứa tam giác vừa bấm. */
 function expandHugeRegion(g, clickedTri){
-  setStatus("Đang chia vùng " + g.baseName + "…", true);
+  setStatus(L("Đang chia vùng ", "Splitting region ") + g.baseName + "…", true);
   setTimeout(function(){
     try {
       var comps = SplitEngine.connectedComponents(
@@ -5167,7 +5167,7 @@ function expandHugeRegion(g, clickedTri){
       if (target) selectGroup(target.key, { scrollRow: true });
     } catch (err){
       console.error(err);
-      setStatus("Không chia được vùng: " + (err && err.message ? err.message : err));
+      setStatus(L("Không chia được vùng: ", "Could not split region: ") + (err && err.message ? err.message : err));
     }
   }, 30);
 }
@@ -5457,14 +5457,14 @@ function renderPlateList(){
     list.appendChild(d);
   }
   var bb = bodyBBox();
-  row("body", "Plate 1 · Thân chính", "#8b96a5",
+  row("body", "Plate 1 · " + L("Thân chính", "Main body"), "#8b96a5",
     bb.dims.map(function(v){ return fmtVi(v, 1); }).join(" × ") + " mm",
     function(){ exportPlateFile(null); });
   state.splits.forEach(function(split){
     var dims = split.layout.bbox.dims;
     row(split.key, "Plate " + plateNumberOf(split) + " · " + split.name, split.hex,
       split.hex + " · " + dims.map(function(v){ return fmtVi(v, 1); }).join(" × ") + " mm" +
-        (split.flatness != null ? " · phẳng " + fmtVi(split.flatness, 2) + " mm" : ""),
+        (split.flatness != null ? L(" · phẳng ", " · flat ") + fmtVi(split.flatness, 2) + " mm" : ""),
       function(){ exportPlateFile(split); });
   });
   updateExportBtn();
@@ -5601,13 +5601,13 @@ function splitWarnings(){
   if (!patch && p.cutMode === "flat" && maxRange > plan.depth * 2)
     warns.push(L("Vùng cong ","Curved region ") + fmtVi(maxRange, 1) + L(" mm — giảm % / tăng sâu / dùng Khảm."," mm — lower % / increase depth / use Inlay."));
   if (state.prepared.flatness != null && state.prepared.flatness > 0.01)
-    warns.push(L("Đáy lệch phẳng ","Base off-flat ") + fmtVi(state.prepared.flatness, 2) + L(" mm — chặn tách."," mm — split blocked."));
+    warns.push(L(L("Đáy lệch phẳng ", "Base off-flat "),"Base off-flat ") + fmtVi(state.prepared.flatness, 2) + L(L(" mm — chặn tách.", " mm — split blocked.")," mm — split blocked."));
   if (state.prepared.capFallback) warns.push(L("Biên tự cắt — kiểm tra trong slicer.","Self-intersecting border — check in the slicer."));
   if (!patch && plan.actualPct < p.areaPct - 2)
     warns.push(L("Mặt chiếu thực ","Actual projection ") + fmtVi(plan.actualPct, 0) + L("% (đặt ","% (set ") + fmtVi(p.areaPct, 0) + "%).");
   if (!patch && state.prepared.thickness != null){
     if (plan.depth > state.prepared.thickness)
-      warns.push(L("Sâu ","Depth ") + fmtVi(plan.depth, 1) + L(" > dày mẫu "," > model thickness ") + fmtVi(state.prepared.thickness, 1) + L(" mm — chặn tách."," mm — split blocked."));
+      warns.push(L("Sâu ","Depth ") + fmtVi(plan.depth, 1) + L(" > dày mẫu "," > model thickness ") + fmtVi(state.prepared.thickness, 1) + L(L(" mm — chặn tách.", " mm — split blocked.")," mm — split blocked."));
     else if (plan.depth + (p.clearanceOn ? p.clearance : 0) > state.prepared.thickness - 0.8)
       warns.push(L("Thành dưới hốc < 0,8 mm — giảm sâu.","Pocket floor < 0.8 mm — reduce depth."));
   }
@@ -5646,7 +5646,7 @@ function renderSplitPanel(){
     return;
   }
   if (!state.prepared || state.prepared.key !== selectionKey()){
-    info.innerHTML = L("Đang tính mặt chiếu…","Computing projection…");
+    info.innerHTML = L(L("Đang tính mặt chiếu…", "Computing projection…"),"Computing projection…");
     btn.disabled = true;
     return;
   }
@@ -5701,7 +5701,7 @@ function refreshAll(){
 async function setModel(model, sizeBytes, onProgress){
   model.sizeBytes = sizeBytes;
   state.model = model;
-  if (onProgress) await onProgress("Đang phân tích hình học (" + fmtNum(model.triGroup.length) + " tam giác) …");
+  if (onProgress) await onProgress("Đang phân tích hình học (" + fmtNum(model.triGroup.length) + L(" tam giác) …", " triangles) …"));
   state.analysis = analyzeModel(model);
   state.selectedKey = null; state.hiddenByKey = {}; state.selectAllColor = false;
   $("selectAllToggle").setAttribute("aria-pressed", "false");
@@ -5733,7 +5733,7 @@ async function loadFiles(fileList, skipUnsavedGuard){
   if (!files.length) return;
   var mtlFile = files.filter(function(f){ return /\.mtl$/i.test(f.name); })[0] || null;
   var main = files.filter(function(f){ return /\.(3mf|stl|obj|zip)$/i.test(f.name); })[0] || null;
-  if (!main){ setStatus("Chưa thấy file .3mf / .stl / .obj."); return; }
+  if (!main){ setStatus(L("Chưa thấy file .3mf / .stl / .obj.", "No .3mf / .stl / .obj file found.")); return; }
   /* Đang có việc chưa lưu: hỏi lưu trước khi thay bằng file mới. */
   if (!skipUnsavedGuard && !guardUnsavedWork({ type: "load", files: files })) return;
   state.busy = true; updateExportBtn();
@@ -5753,8 +5753,8 @@ async function loadFiles(fileList, skipUnsavedGuard){
       model = await modelFromZipEntries(entries, main.name, progress);
     }
     await setModel(model, main.size, progress);
-    setStatus(fmtNum(model.triGroup.length) + " tam giác · " + fmtNum(state.colorGroups.length) +
-      " màu · " + fmtNum(state.groups.length) + " vùng");
+    setStatus(fmtNum(model.triGroup.length) + L(" tam giác · ", " triangles · ") + fmtNum(state.colorGroups.length) +
+      L(" màu · ", " colors · ") + fmtNum(state.groups.length) + L(" vùng", " regions"));
   } catch (err){
     console.error(err);
     setStatus("");
@@ -6326,7 +6326,7 @@ function prepareSelection(key, token){
   var sel = selectedGroup();
   if (!sel || state.selectedKey !== key) return;
   var selKey = selectionKey();
-  setStatus("Đang tính mặt chiếu · " + sel.g.name + " · " + fmtNum(sel.g.triCount) + " tam giác …", true);
+  setStatus(L("Đang tính mặt chiếu · ", "Computing projection · ") + sel.g.name + " · " + fmtNum(sel.g.triCount) + L(" tam giác …", " triangles …"), true);
   setTimeout(function(){
     if (token !== state.selectToken || state.selectedKey !== key) return;
     try {
@@ -6358,9 +6358,9 @@ function prepareSelection(key, token){
       refreshScene();
       renderSplitPanel(); renderChip();
       setStatus(sel.g.name +
-        (state.prepared.fills.length ? " · gồm phần bù thành 1 khối" : "") +
+        (state.prepared.fills.length ? L(" · gồm phần bù thành 1 khối", " · fill merged into one piece") : "") +
         (state.prepared.surround
-          ? " · hốc bù " + state.prepared.surround.name + " " + state.prepared.surround.hex : ""));
+          ? L(" · hốc bù ", " · fill pocket ") + state.prepared.surround.name + " " + state.prepared.surround.hex : ""));
       measureThickness(selKey, token);
     } catch (err){
       console.error(err);
@@ -6426,16 +6426,16 @@ function splitSelected(){
   var regions = sel.regions;
   if (regions.every(function(r){ return !!splitForRegion(r.key); })) return;
   if (!state.prepared || state.prepared.key !== selectionKey()){
-    setStatus("Đang tính mặt chiếu…");
+    setStatus(L("Đang tính mặt chiếu…", "Computing projection…"));
     return;
   }
   var effDepth = state.prepared.plan ? state.prepared.plan.depth : state.splitParams.depth;
   if (state.prepared.thickness != null && effDepth > state.prepared.thickness){
-    setStatus("Sâu hơn dày mẫu " + fmtVi(state.prepared.thickness, 1) + " mm.");
+    setStatus(L("Sâu hơn dày mẫu ", "Deeper than model thickness ") + fmtVi(state.prepared.thickness, 1) + " mm.");
     return;
   }
   if (state.prepared.flatness != null && state.prepared.flatness > 0.01){
-    setStatus("Đáy lệch phẳng " + fmtVi(state.prepared.flatness, 2) + " mm — chặn tách.");
+    setStatus(L("Đáy lệch phẳng ", "Base off-flat ") + fmtVi(state.prepared.flatness, 2) + L(" mm — chặn tách.", " mm — split blocked."));
     return;
   }
   var g = sel.g;
@@ -6493,12 +6493,12 @@ function splitSelected(){
       : { hex: g.hex, name: g.baseName, ownerRegionKey: null };
   }
   state.busy = true; updateExportBtn(); renderSplitPanel();
-  setStatus("Đang tách " + g.name + "…", true);
+  setStatus(L("Đang tách ", "Splitting ") + g.name + "…", true);
   setTimeout(function(){
     try {
       var gen = SplitEngine.generate(prep, params);
       if (gen.flatness != null && gen.flatness > 0.01)
-        throw new Error("Đáy lệch phẳng " + fmtVi(gen.flatness, 2) + " mm.");
+        throw new Error(L("Đáy lệch phẳng ", "Base off-flat ") + fmtVi(gen.flatness, 2) + " mm.");
       /* Gắn mỗi mảnh với vùng liền nhau của nó. */
       gen.fragments.forEach(function(frag){
         var gi = frag.firstTri >= 0 ? state.triRegionIndex[frag.firstTri] : -1;
@@ -6618,15 +6618,15 @@ function splitSelected(){
       renderColorList(); renderPlateTabs(); renderPlateList();
       setPlateView("plates");
       markWorkChanged();
-      setStatus("Đã tách " + g.name + " → Plate " + plateNumberOf(split) +
-        (params.cutStyle === "patch" ? " · vá mặt" : "") +
-        (consumedFills.length ? " · gồm phần bù thành 1 khối" : "") +
-        " · hốc bù " + surround.name + " " + surround.hex +
-        (manifold && manifold.openEdges ? " · cạnh hở " + fmtNum(manifold.openEdges) : "") +
-        (gen.flatness != null ? " · phẳng " + fmtVi(gen.flatness, 2) + " mm" : ""));
+      setStatus(L("Đã tách ", "Split ") + g.name + " → Plate " + plateNumberOf(split) +
+        (params.cutStyle === "patch" ? L(" · vá mặt", " · patch") : "") +
+        (consumedFills.length ? L(" · gồm phần bù thành 1 khối", " · fill merged into one piece") : "") +
+        L(" · hốc bù ", " · fill pocket ") + surround.name + " " + surround.hex +
+        (manifold && manifold.openEdges ? L(" · cạnh hở ", " · open edges ") + fmtNum(manifold.openEdges) : "") +
+        (gen.flatness != null ? L(" · phẳng ", " · flat ") + fmtVi(gen.flatness, 2) + " mm" : ""));
     } catch (err){
       console.error(err);
-      setStatus("Tách lỗi: " + (err && err.message ? err.message : err));
+      setStatus(L("Tách lỗi: ", "Split error: ") + (err && err.message ? err.message : err));
     } finally {
       state.busy = false; updateExportBtn(); renderSplitPanel();
     }
@@ -6688,7 +6688,7 @@ function undoLastSplit(){
   renderColorList(); renderPlateTabs(); renderPlateList(); refreshScene();
   if (op.regionKeys.length) selectGroup(op.regionKeys[0], { scrollRow: true });
   markWorkChanged();
-  setStatus("Hoàn tác tách " + split.name + ".");
+  setStatus(L("Hoàn tác tách ", "Undid split ") + split.name + ".");
 }
 function clearAllSplits(){
   state.splits.forEach(function(split){ removeSplitMeshes(split); });
@@ -6710,7 +6710,7 @@ function resetSplits(){
   if (state.selectedKey && selectedRegions().some(function(g){ return !splitForRegion(g.key); }))
     prepareSelection(state.selectedKey, ++state.selectToken);
   markWorkChanged();
-  setStatus("Đã đặt lại plate.");
+  setStatus(L("Đã đặt lại plate.", "Plates reset."));
 }
 
 /* ---------- Thân chính (plate 1) ---------- */
@@ -6901,7 +6901,7 @@ function plateExportData(split, layoutMode){
   if (!split){
     var body = buildBodySoupWithColors();
     return {
-      name: "Plate 1 - Thân chính", shortName: "Thân chính",
+      name: "Plate 1 - " + L("Thân chính", "Main body"), shortName: L("Thân chính", "Main body"),
       soup: layoutMode === "plate"
         ? SplitEngine.transformSoup(body.soup, bodyLayoutMatrix()) : body.soup,
       triHex: body.triHex, extruderHex: body.extruderHex
@@ -7127,23 +7127,23 @@ async function exportPlateFile(split){
   if (!licenceGate()) return;
   if (!state.model || state.busy) return;
   if (flatBadSplit(split)){
-    setStatus("Plate " + plateNumberOf(split) + " đáy lệch phẳng " +
-      fmtVi(split.flatness, 2) + " mm — chặn xuất.");
+    setStatus("Plate " + plateNumberOf(split) + L(" đáy lệch phẳng ", " off-flat base ") +
+      fmtVi(split.flatness, 2) + L(" mm — chặn xuất.", " mm — export blocked."));
     return;
   }
-  if (!split && !state.splits.length){ setStatus("Chưa tách vùng nào."); return; }
+  if (!split && !state.splits.length){ setStatus(L("Chưa tách vùng nào.", "No regions split yet.")); return; }
   state.busy = true; updateExportBtn();
-  var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · Thân chính";
-  setStatus("Đang tạo " + label + "…", true);
+  var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · " + L("Thân chính", "Main body");
+  setStatus(L("Đang tạo ", "Creating ") + label + "…", true);
   await nextFrame();
   try {
     var data = await plateFileData(split);
     var type = state.exportFormat === "stl" ? "model/stl" : "model/3mf";
     downloadBlob(new Blob([data], { type: type }), baseName() + "_" + plateFileName(split, state.exportFormat));
-    setStatus("Đã tải " + label + " (" + state.exportFormat.toUpperCase() + ").");
+    setStatus(L("Đã tải ", "Downloaded ") + label + " (" + state.exportFormat.toUpperCase() + ").");
   } catch (err){
     console.error(err);
-    setStatus("Xuất lỗi: " + (err && err.message ? err.message : err));
+    setStatus(L("Xuất lỗi: ", "Export error: ") + (err && err.message ? err.message : err));
   } finally { state.busy = false; updateExportBtn(); }
 }
 /* Xuất 1 file 3MF Bambu đủ plate, giữ màu từng vùng. */
@@ -7152,29 +7152,29 @@ async function exportMultiPlate3MF(){
   if (!state.model || state.busy || !state.splits.length) return false;
   var bad = state.splits.filter(flatBadSplit)[0];
   if (bad){
-    setStatus("Plate " + plateNumberOf(bad) + " đáy lệch phẳng " +
-      fmtVi(bad.flatness, 2) + " mm — chặn xuất.");
+    setStatus("Plate " + plateNumberOf(bad) + L(" đáy lệch phẳng ", " off-flat base ") +
+      fmtVi(bad.flatness, 2) + L(" mm — chặn xuất.", " mm — export blocked."));
     return false;
   }
   state.busy = true; updateExportBtn();
-  setStatus("Đang tạo 3MF " + (state.splits.length + 1) + " plate…", true);
+  setStatus(L("Đang tạo 3MF ", "Creating 3MF ") + (state.splits.length + 1) + L(" plate…", " plates…"), true);
   await nextFrame();
   try {
     var plates = [plateExportData(null, "plate")].concat(
       state.splits.map(function(split){ return plateExportData(split, "plate"); }));
     var blob = await buildBambu3MFBlob(plates, {
       onProgress: async function(pl, i, total){
-        setStatus("Đang đóng gói " + pl.name + " (" + (i + 1) + "/" + total + ")…", true);
+        setStatus(L("Đang đóng gói ", "Packing ") + pl.name + " (" + (i + 1) + "/" + total + ")…", true);
         await nextFrame();
       }
     });
     downloadBlob(blob, baseName() + "_tach-du-" + plates.length + "-plate.3mf");
     markWorkSaved();
-    setStatus("Đã tải 3MF " + plates.length + " plate (" + fmtSize(blob.size) + ").");
+    setStatus(L("Đã tải 3MF ", "Downloaded 3MF ") + plates.length + L(" plate (", " plates (") + fmtSize(blob.size) + ").");
     return true;
   } catch (err){
     console.error(err);
-    setStatus("Xuất 3MF lỗi: " + (err && err.message ? err.message : err));
+    setStatus(L("Xuất 3MF lỗi: ", "3MF export error: ") + (err && err.message ? err.message : err));
     return false;
   } finally { state.busy = false; updateExportBtn(); }
 }
@@ -7183,20 +7183,20 @@ async function exportAll(){
   if (!state.model || state.busy || !state.splits.length) return false;
   var bad = state.splits.filter(flatBadSplit)[0];
   if (bad){
-    setStatus("Plate " + plateNumberOf(bad) + " đáy lệch phẳng " +
-      fmtVi(bad.flatness, 2) + " mm — chặn xuất.");
+    setStatus("Plate " + plateNumberOf(bad) + L(" đáy lệch phẳng ", " off-flat base ") +
+      fmtVi(bad.flatness, 2) + L(" mm — chặn xuất.", " mm — export blocked."));
     return false;
   }
   state.busy = true; updateExportBtn();
-  setStatus("Đang đóng gói ZIP…", true);
+  setStatus(L("Đang đóng gói ZIP…", "Packing ZIP…"), true);
   await nextFrame();
   try {
     var files = [], readme = [baseName() + " — " + (state.splits.length + 1) + " plate"];
     var plates = [null].concat(state.splits);
     for (var i = 0; i < plates.length; i++){
       var split = plates[i];
-      var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · Thân chính";
-      setStatus("Đang tạo " + label + " (" + (i + 1) + "/" + plates.length + ")…", true);
+      var label = split ? "Plate " + plateNumberOf(split) + " · " + split.name : "Plate 1 · " + L("Thân chính", "Main body");
+      setStatus(L("Đang tạo ", "Creating ") + label + " (" + (i + 1) + "/" + plates.length + ")…", true);
       await nextFrame();
       var fname = plateFileName(split, state.exportFormat);
       files.push({ name: fname, data: await plateFileData(split) });
@@ -7209,9 +7209,9 @@ async function exportAll(){
               ? split.planSummary.effectiveDepth : p.depth, 1) +
             " mm · khe " + (p.clearanceOn ? fmtVi(p.clearance, 2) + " mm" : "tắt") +
             " · trụ " + (split.planSummary.pinCount || 0)) +
-          (split.flatness != null ? " · phẳng " + fmtVi(split.flatness, 2) + " mm" : "") +
+          (split.flatness != null ? L(" · phẳng ", " · flat ") + fmtVi(split.flatness, 2) + " mm" : "") +
           (split.ops && split.ops.length
-            ? " · hốc bù " + split.ops.map(function(o){ return o.pocketHex; })
+            ? L(" · hốc bù ", " · fill pocket ") + split.ops.map(function(o){ return o.pocketHex; })
                 .filter(function(h, i, a){ return h && a.indexOf(h) === i; }).join(", ")
             : ""));
       }
@@ -7220,11 +7220,11 @@ async function exportAll(){
     files.push({ name: "README.txt", data: readme.join("\r\n") });
     downloadBlob(await zipWriteAsync(files), baseName() + "_tach-plate.zip");
     markWorkSaved();
-    setStatus("Đã tải ZIP " + plates.length + " plate.");
+    setStatus(L("Đã tải ZIP ", "Downloaded ZIP ") + plates.length + L(" plate.", " plates."));
     return true;
   } catch (err){
     console.error(err);
-    setStatus("Xuất lỗi: " + (err && err.message ? err.message : err));
+    setStatus(L("Xuất lỗi: ", "Export error: ") + (err && err.message ? err.message : err));
     return false;
   } finally { state.busy = false; updateExportBtn(); }
 }
@@ -7326,11 +7326,11 @@ function bindUI(){
     runSample();
   }
   function runSample(){
-    setStatus("Đang dựng mô hình mẫu …", true);
+    setStatus(L("Đang dựng mô hình mẫu …", "Building sample model …"), true);
     setTimeout(async function(){
       await setModel(buildSampleModel(), null);
       setTool("split", true);
-      setStatus("Mô hình mẫu — bấm một vùng màu để tách.");
+      setStatus(L("Mô hình mẫu — bấm một vùng màu để tách.", "Sample model — click a color region to split."));
     }, 30);
   }
   $("btnSample").addEventListener("click", sample);
@@ -7373,7 +7373,7 @@ function bindUI(){
     var v = parseViNumber($("depthNum").value);
     if (isNaN(v)){
       $("depthNum").value = fmtVi(state.splitParams.depth, 1);
-      setStatus("Độ sâu: nhập số ≥ 0,5 mm.");
+      setStatus(L("Độ sâu: nhập số ≥ 0,5 mm.", "Depth: enter a number ≥ 0.5 mm."));
       return;
     }
     state.splitParams.depth = clamp(Math.round(v * 10) / 10, 0.5, depthHardMax());
@@ -7381,7 +7381,7 @@ function bindUI(){
     schedulePreview();
     if (state.prepared && state.prepared.thickness != null &&
         state.splitParams.depth > state.prepared.thickness)
-      setStatus("Sâu hơn dày mẫu " + fmtVi(state.prepared.thickness, 1) + " mm.");
+      setStatus(L("Sâu hơn dày mẫu ", "Deeper than model thickness ") + fmtVi(state.prepared.thickness, 1) + " mm.");
   }
   $("depthNum").addEventListener("keydown", function(e){
     if (e.key === "Enter"){ e.preventDefault(); applyDepthNumber(); this.blur(); }
@@ -7497,7 +7497,7 @@ function bindUI(){
   $("jointHeightNum").addEventListener("change", applyJointHeightNumber);
 
   function toggleAllPlates(){
-    if (!state.model){ setStatus("Chưa có mô hình."); return; }
+    if (!state.model){ setStatus(L("Chưa có mô hình.", "No model loaded.")); return; }
     setPlateView(state.plateView === "plates" ? "assembled" : "plates");
   }
   $("btnViewAllPlatesTop").addEventListener("click", toggleAllPlates);
